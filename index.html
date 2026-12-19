@@ -56,36 +56,13 @@ h2{font-size:1.05rem;margin:22px 2px 10px}
 .tab.on{color:var(--ink);background:rgba(77,163,255,.32)}
 .page{display:none;animation:fade .35s ease}.page.on{display:block}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-#lock{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;background:radial-gradient(90% 55% at 50% 28%,rgba(77,163,255,.30),transparent 70%),linear-gradient(160deg,#1d3a5f,#0d1622 58%)}
-.dots{display:flex;gap:12px;height:16px;margin:6px 0}
-.dots i{width:13px;height:13px;border-radius:50%;border:2px solid var(--mute)}
-.dots i.full{background:var(--accent);border-color:var(--accent)}
-.pad{display:grid;grid-template-columns:repeat(3,74px);gap:12px;margin-top:8px}
-.key{height:64px;border-radius:50%;border:1px solid var(--line);background:rgba(20,36,58,.68);color:var(--ink);font-size:1.45rem;font-weight:600;cursor:pointer}
-.key:active{background:rgba(77,163,255,.38)}
-.shake{animation:shake .4s}@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
-.facebtn{border:1px solid rgba(143,199,255,.55);background:rgba(77,163,255,.22);color:var(--ink);font:inherit;font-weight:700;font-size:1rem;padding:14px 22px;border-radius:999px;cursor:pointer}
-.linkbtn{border:0;background:none;color:var(--accent2);font:inherit;font-size:.92rem;cursor:pointer;padding:6px}
-#facebar{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 92px);z-index:65;width:min(94vw,460px);padding:12px 14px;border-radius:18px;border:1px solid rgba(143,199,255,.5);background:rgba(13,22,34,.92);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);align-items:center;gap:10px;font-size:.9rem}
-#facebar button{flex:none}
 .toast{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 92px);z-index:60;padding:10px 16px;border-radius:999px;border:1px solid rgba(77,163,255,.55);background:rgba(13,22,34,.9);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);font-size:.9rem;white-space:nowrap}
 footer{color:var(--mute);font-size:.8rem;text-align:center;margin-top:22px;line-height:1.5}
 @media(max-width:380px){.big{font-size:2.8rem}.chartwrap{flex-direction:column}.pad{grid-template-columns:repeat(3,66px)}}
 </style>
 </head>
 <body>
-<div id="lock" role="dialog" aria-label="Code d'accès">
-  <div class="house" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#8fc7ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></div>
-  <div><div class="eyebrow">Construction · La Divatte-sur-Loire</div><h1 style="margin-top:6px">Maison</h1>
-  <p class="mute small">Entrez votre code partagé à 8 chiffres<br>pour voir le suivi du projet.</p></div>
-  <button class="facebtn" id="facebtn" hidden>Déverrouiller avec Face ID</button>
-  <div class="dots" id="dots" aria-live="polite"></div>
-  <div class="pad" id="pad"></div>
-  <button class="linkbtn" id="usecode" hidden>Utiliser le code</button>
-  <div class="mute small" id="lockmsg">Lecture seule · données chiffrées</div>
-</div>
-
-<main id="app" hidden>
+<main id="app">
   <div class="top"><div><div class="eyebrow">Construction · <span id="lieu"></span></div><h1>Maison</h1><div class="mute small" id="maj"></div></div>
   <div class="house" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#8fc7ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></div></div>
   <section class="page on" id="page-situation"></section>
@@ -96,14 +73,13 @@ footer{color:var(--mute);font-size:.8rem;text-align:center;margin-top:22px;line-
   <footer id="foot"></footer>
 </main>
 
-<div id="facebar"><span style="flex:1">Activer Face ID sur ce téléphone ? Le code ne sera plus demandé.</span><button class="facebtn" id="enrollbtn" style="padding:9px 16px;font-size:.9rem">Activer</button><button class="linkbtn" id="enrollno">Plus tard</button></div>
-<nav class="tabs" id="tabs" aria-label="Pages" hidden></nav>
+<nav class="tabs" id="tabs" aria-label="Pages"></nav>
 <div class="toast" id="toast"></div>
 
 <script>
 "use strict";
-const APP_VERSION="2026-12-19.6";
-/*DATA_START*/const BLOB={"v":1,"iterations":600000,"salt":"tECHV6u3YVecoyWAq9MNTw==","iv":"ZKZcgtUMIAGzTCec","data":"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"};/*DATA_END*/
+const APP_VERSION="2026-12-19.7";
+/*DATA_START*/const DATA={"avenir":[{"echeance":"À dater · étape chantier","libelle":"Appel MF mise hors d'eau (hypothèse CCMI)","montant":53436.54},{"echeance":"Au fil du chantier","libelle":"Appels MF suivants · cloisons, achèvement, clés (hypothèse)","montant":106873.08},{"echeance":"Pose, fin de chantier","libelle":"Cuisine · solde","montant":14000},{"echeance":"Fin de chantier","libelle":"Travaux réservés · peinture, parquets, placards, sdb","montant":10000},{"echeance":"À dater","libelle":"Extérieurs","montant":10000},{"echeance":"Échéance administrative à surveiller","libelle":"Taxe d'aménagement","montant":7000},{"echeance":"À dater","libelle":"Terrasse bois sur plots","montant":5000},{"echeance":"Au fil des besoins","libelle":"Réserve viabilisation non affectée","montant":4001.33},{"echeance":"À dater","libelle":"PFAC · assainissement collectif","montant":3000},{"echeance":"Fin de raccordement","libelle":"Solde Enedis · raccordement électricité","montant":564.48},{"echeance":"En attente de facturation","libelle":"Télécom","montant":126}],"budget":445705,"emmenagement":"Été 2027","financement":{"enveloppes":[{"montant":93800,"nom":"Livret A sup Anne"},{"montant":48570,"nom":"Livret A sup Jérôme"},{"montant":48000,"nom":"PEA"},{"montant":25000,"nom":"Cryptomonnaie"},{"montant":19600,"nom":"Amundi"},{"montant":4000,"nom":"Assurances vie"}],"enveloppesTotal":238970,"fondsPropres":{"affecte":237163,"mobilise":187983.37,"note":"Dont 39 000 € restants pour les travaux complémentaires.","reste":49179.63},"noteEnveloppes":"Détail 238 970 € contre 237 163 € affectés : global couvert (+1 807 €), répartition entre poche construction et travaux complémentaires à réallouer.","pret":{"affecte":208542,"mobilise":43993.42,"note":"Le reste à débloquer couvre le solde MF (160 309,62 €) avec 4 238,96 € de marge.","reste":164548.58}},"jalons":[{"detail":"À faire avant la mise hors d'eau, selon MF Construction.","titre":"Choix escalier et revêtements de sol"},{"detail":"Prochaine grande étape du chantier et prochain appel de fonds attendu.","titre":"Mise hors d'eau"},{"detail":"Acompte payé, solde de 564,48 € à la fin des travaux de raccordement.","titre":"Raccordement Enedis"},{"detail":"Été 2027.","titre":"Emménagement visé"}],"lieu":"La Divatte-sur-Loire","maj":"19 décembre 2026","mf":{"appels":[{"cumul":15,"etape":"Ouverture de chantier","montant":40077.41,"n":1,"source":"Fonds propres","statut":"Payé · reçu par MF le 08/10/2026"},{"cumul":25,"etape":"Achèvement des fondations","montant":26718.27,"n":2,"source":"Fonds propres","statut":"Payé · reçu par MF le 08/10/2026"},{"cumul":40,"etape":"Achèvement des murs","montant":40077.4,"n":3,"source":"Prêt bancaire","statut":"Viré par Nolan Belay (CIC) le 18/12/2026 · accusé MF à vérifier"}],"avenir":[{"cumul":60,"etape":"Mise hors d'eau","montant":53436.54,"note":"Prochain appel attendu"},{"cumul":75,"etape":"Achèvement des cloisons","montant":40077.4,"note":""},{"cumul":95,"etape":"Achèvement des travaux","montant":53436.54,"note":""},{"cumul":100,"etape":"Remise des clés","montant":13359.14,"note":""}],"contrat":267182.7,"paye":106873.08,"reste":160309.62},"postes":[{"budget":267182.7,"groupe":"Construction et foncier","nom":"Construction MF Construction","statut":"En cours · murs achevés","verse":106873.08},{"budget":109400,"groupe":"Construction et foncier","nom":"Terrain et notaire","statut":"Soldé · dépassement de 273,31 € à expliquer","verse":109673.31},{"budget":12000,"groupe":"Construction et foncier","nom":"Viabilisation et préparation terrain","statut":"En cours","verse":7308.19},{"budget":5500,"groupe":"Construction et foncier","nom":"Travaux réservés · peinture","statut":"À venir · fin de chantier","verse":0},{"budget":4500,"groupe":"Construction et foncier","nom":"Travaux réservés · parquets, placards, sdb","statut":"À venir · fin de chantier","verse":0},{"budget":3916,"groupe":"Construction et foncier","nom":"Frais de garantie et dossier","statut":"Soldé le 19/12/2026","verse":3916.02},{"budget":3206,"groupe":"Construction et foncier","nom":"Dommage ouvrage","statut":"Soldé","verse":3206.19},{"budget":15000,"groupe":"Travaux complémentaires","nom":"Cuisine","statut":"En cours · acompte versé","verse":1000},{"budget":10000,"groupe":"Travaux complémentaires","nom":"Extérieurs","statut":"À venir","verse":0},{"budget":7000,"groupe":"Travaux complémentaires","nom":"Taxe d'aménagement","statut":"À venir · échéance à dater","verse":0},{"budget":5000,"groupe":"Travaux complémentaires","nom":"Terrasse bois sur plots","statut":"À venir","verse":0},{"budget":3000,"groupe":"Travaux complémentaires","nom":"PFAC · assainissement collectif","statut":"À venir · échéance à dater","verse":0}],"prochaineSortie":{"libelle":"Appel MF mise hors d'eau","montant":53436.54,"note":"Hypothèse CCMI, à confirmer sur le contrat n°196 · échéance à dater"},"reste":213728.21,"stade":"Murs achevés · 40 % du contrat MF","verse":231976.79,"vigilance":["Accusé de réception MF pour l'appel n°3 : toujours à vérifier.","Terrain et notaire : dépassement de 273,31 € sur le budget regroupé, à expliquer.","Échéancier MF futur : hypothèse CCMI tant que le contrat n°196 n'a pas été vérifié.","Taxe d'aménagement et PFAC non datées : échéances à surveiller.","Fonds propres : répartition entre poche construction et travaux complémentaires à réallouer.","Abattage arbres (150 €) compté sur le poste Paysagiste : à confirmer."]};/*DATA_END*/
 const $=s=>document.querySelector(s);
 const eur=new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR"});
 const eur0=new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR",maximumFractionDigits:0});
@@ -186,105 +162,12 @@ function buildTabs(){
   document.querySelectorAll(".page").forEach(p=>p.classList.toggle("on",p.id==="page-"+b.dataset.page));
   window.scrollTo({top:0,behavior:"smooth"});}));
 }
-const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-async function decrypt(pin){
- if(!BLOB)throw new Error("Données absentes");
- const km=await crypto.subtle.importKey("raw",new TextEncoder().encode(pin),"PBKDF2",false,["deriveKey"]);
- const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:b64(BLOB.salt),iterations:BLOB.iterations,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["decrypt"]);
- const clear=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(BLOB.iv)},key,b64(BLOB.data));
- return JSON.parse(new TextDecoder().decode(clear));
-}
-let pin="",busy=false,lastPin=null;
-function drawDots(){$("#dots").innerHTML=Array.from({length:8},(_,i)=>'<i class="'+(i<pin.length?"full":"")+'"></i>').join("");}
-function showApp(d){
- render(d);buildTabs();
- $("#lock").style.display="none";$("#app").hidden=false;$("#tabs").hidden=false;pin="";
- if(!faceEnrolled()&&faceAvailable()&&lastPin)$("#facebar").style.display="flex";
-}
-async function tryUnlock(){
- if(busy||pin.length<8)return;busy=true;$("#lockmsg").textContent="Vérification…";
- try{const d=await decrypt(pin);lastPin=pin;showApp(d);}
- catch(e){$("#lock").classList.remove("shake");void $("#lock").offsetWidth;$("#lock").classList.add("shake");
-  $("#lockmsg").textContent="Code incorrect, réessayez.";pin="";drawDots();}
- busy=false;
-}
-function key(k){
- if(busy)return;
- if(k==="⌫")pin=pin.slice(0,-1);else if(pin.length<8)pin+=k;
- drawDots();if(pin.length===8)tryUnlock();
-}
-$("#pad").innerHTML=["1","2","3","4","5","6","7","8","9","","0","⌫"].map(k=>k?'<button class="key" data-k="'+k+'" aria-label="'+(k==="⌫"?"Effacer":k)+'">'+k+"</button>":"<span></span>").join("");
-$("#pad").querySelectorAll(".key").forEach(b=>b.addEventListener("click",()=>key(b.dataset.k)));
-document.addEventListener("keydown",e=>{if($("#lock").style.display==="none")return;
- if(/^[0-9]$/.test(e.key))key(e.key);else if(e.key==="Backspace")key("⌫");});
-/* Face ID (WebAuthn) : le code, saisi une dernière fois, est chiffré par une clé
-   non exportable gardée dans le téléphone ; Face ID autorise son usage.
-   Le code reste le sésame d'enrôlement et de secours. Chaque téléphone s'enrôle. */
-const FKEY="maison-faceid";
-const b64e=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
-const faceAvailable=()=>!!(window.PublicKeyCredential&&navigator.credentials&&location.protocol.startsWith("http"));
-const faceCfg=()=>{try{return JSON.parse(localStorage.getItem(FKEY)||"null")}catch(e){return null}};
-const faceEnrolled=()=>{const c=faceCfg();return !!(c&&c.cred&&c.wrapped)};
-function idb(){return new Promise((res,rej)=>{const r=indexedDB.open("maison",1);
- r.onupgradeneeded=()=>r.result.createObjectStore("keys");
- r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
-async function idbGet(k){const db=await idb();return new Promise((res,rej)=>{
- const q=db.transaction("keys").objectStore("keys").get(k);
- q.onsuccess=()=>res(q.result||null);q.onerror=()=>rej(q.error);});}
-async function idbPut(k,v){const db=await idb();return new Promise((res,rej)=>{
- const q=db.transaction("keys","readwrite").objectStore("keys").put(v,k);
- q.onsuccess=()=>res();q.onerror=()=>rej(q.error);});}
-async function faceVerify(credId){
- await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),
-  rpId:location.hostname,allowCredentials:[{type:"public-key",id:b64(credId)}],
-  userVerification:"required",timeout:60000}});
-}
-async function faceUnlock(){
- const c=faceCfg();if(!c||busy)return;busy=true;$("#lockmsg").textContent="Face ID…";
- try{
-  await faceVerify(c.cred);
-  const wk=await idbGet("wrap");if(!wk)throw new Error("clé absente");
-  const clear=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(c.iv)},wk,b64(c.wrapped));
-  const code=new TextDecoder().decode(clear);
-  const d=await decrypt(code);lastPin=code;showApp(d);
- }catch(e){$("#lockmsg").textContent="Face ID n'a pas abouti : entrez votre code.";
-  $("#pad").style.display="grid";$("#dots").style.display="flex";$("#usecode").hidden=true;}
- busy=false;
-}
-async function faceEnroll(){
- if(!lastPin||busy)return;busy=true;
- try{
-  const cred=await navigator.credentials.create({publicKey:{
-   challenge:crypto.getRandomValues(new Uint8Array(32)),
-   rp:{name:"Maison",id:location.hostname},
-   user:{id:crypto.getRandomValues(new Uint8Array(16)),name:"maison",displayName:"Maison"},
-   pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],
-   authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required",residentKey:"preferred"},
-   timeout:60000,attestation:"none"}});
-  const wk=await crypto.subtle.generateKey({name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
-  const iv=crypto.getRandomValues(new Uint8Array(12));
-  const wrapped=await crypto.subtle.encrypt({name:"AES-GCM",iv},wk,new TextEncoder().encode(lastPin));
-  await idbPut("wrap",wk);
-  localStorage.setItem(FKEY,JSON.stringify({cred:b64e(cred.rawId),iv:b64e(iv),wrapped:b64e(wrapped)}));
-  $("#facebar").style.display="none";
-  const el=$("#toast");el.textContent="Face ID activé sur ce téléphone";el.style.display="block";
-  setTimeout(()=>el.style.display="none",3500);
- }catch(e){const el=$("#toast");el.textContent="Activation annulée ou impossible";el.style.display="block";
-  setTimeout(()=>el.style.display="none",3500);}
- busy=false;
-}
-$("#enrollbtn").addEventListener("click",faceEnroll);
-$("#enrollno").addEventListener("click",()=>{$("#facebar").style.display="none";});
-$("#facebtn").addEventListener("click",faceUnlock);
-$("#usecode").addEventListener("click",()=>{
- $("#pad").style.display="grid";$("#dots").style.display="flex";$("#usecode").hidden=true;
- $("#lockmsg").textContent="Lecture seule · données chiffrées";});
-if(faceEnrolled()&&faceAvailable()){
- $("#facebtn").hidden=false;$("#usecode").hidden=false;
- $("#pad").style.display="none";$("#dots").style.display="none";
- setTimeout(faceUnlock,450);
-}
-drawDots();
+/* Aucune protection, choix explicite de Jérôme le 19/12/2026 (Face ID ne
+   fonctionnait pas chez lui, code trop pénible) : ouverture directe.
+   Nettoyage des résidus de l'ancien enrôlement Face ID / code stocké. */
+try{localStorage.removeItem("maison-faceid");}catch(e){}
+try{if(window.indexedDB)indexedDB.deleteDatabase("maison");}catch(e){}
+render(DATA);buildTabs();
 if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
 async function checkUpdate(){
  if(!location.protocol.startsWith("http"))return;
