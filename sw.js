@@ -1,5 +1,5 @@
 // Service worker Maison : réseau d'abord (données toujours fraîches), cache en secours hors-ligne.
-const CACHE = "maison-2026-12-19.10";
+const CACHE = "maison-2026-12-19.11";
 self.addEventListener("install", e => { self.skipWaiting(); });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
