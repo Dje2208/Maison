@@ -1,6 +1,6 @@
 // Service worker Maison : réseau d'abord, cache en secours hors-ligne.
 // Mise à jour proposée par bandeau ; activation uniquement au clic « Mettre à jour ».
-const CACHE = "maison-2026-12-22.4";
+const CACHE = "maison-2026-12-30.1";
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.allSettled(
     ["./", "index.html", "manifest.webmanifest", "icon.svg", "icon-180.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "logo-mf.png", "maison-facade.jpg"].map(u => c.add(new Request(u, {cache: "reload"})))
